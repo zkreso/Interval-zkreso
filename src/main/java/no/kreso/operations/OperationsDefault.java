@@ -166,8 +166,11 @@ public class OperationsDefault<T> implements Operations<T> {
         if (fst == null && snd == null) {
             return 0;
         }
-        if (fst == null ^ snd == null) {
-            return fst == null ? bound.signum : -bound.signum;
+        if (fst == null) {
+            return bound.signum;
+        }
+        if (snd == null) {
+            return -bound.signum;
         }
         return comparator.compare(fst, snd);
     }
