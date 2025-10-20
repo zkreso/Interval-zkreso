@@ -35,8 +35,8 @@ public class LeftBoundTest {
     public void testIntegerReverse() {
         OperationsDefault<Integer> operations = new OperationsDefault<>(
                 Comparator.<Integer>reverseOrder(),
-                OperationsDefault.NullInterpretation.POSITIVE_INFINITY,
-                OperationsDefault.NullInterpretation.POSITIVE_INFINITY
+                NullInterpretation.POSITIVE_INFINITY,
+                NullInterpretation.POSITIVE_INFINITY
         );
         Params<Integer> params = new Params<>(
                 operations,

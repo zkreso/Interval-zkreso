@@ -35,8 +35,8 @@ class UnboundTest {
     public void testIntegerReverse() {
         OperationsDefault<Integer> operations = new OperationsDefault<>(
                 Comparator.<Integer>reverseOrder(),
-                OperationsDefault.NullInterpretation.NEGATIVE_INFINITY,
-                OperationsDefault.NullInterpretation.POSITIVE_INFINITY
+                NullInterpretation.NEGATIVE_INFINITY,
+                NullInterpretation.POSITIVE_INFINITY
         );
         Params<Integer> params = new Params<>(
                 operations,

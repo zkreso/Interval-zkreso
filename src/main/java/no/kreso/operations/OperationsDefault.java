@@ -2,6 +2,7 @@ package no.kreso.operations;
 
 import no.kreso.interval.Interval;
 import no.kreso.interval.IntervalDefault;
+import no.kreso.interval.NullSafeComparatorUtil;
 
 import java.util.Comparator;
 
@@ -142,48 +143,14 @@ public class OperationsDefault<T> implements Operations<T> {
     }
 
     private int compareStart(T fst, T snd) {
-        return compare(fst, snd, lower);
+        return NullSafeComparatorUtil.compareLike(fst, snd, comparator, lower);
     }
 
     private int compareEnd(T fst, T snd) {
-        return compare(fst, snd, upper);
+        return NullSafeComparatorUtil.compareLike(fst, snd, comparator, upper);
     }
 
     private int compareStartToEnd(T start, T end) {
-        if (start == null && end == null && lower == upper) {
-            return 0;
-        }
-        if (start == null) {
-            return (lower == NullInterpretation.NEGATIVE_INFINITY) ? -1 : 1;
-        }
-        if (end == null) {
-            return (upper == NullInterpretation.POSITIVE_INFINITY) ? -1 : 1;
-        }
-        return comparator.compare(start, end);
-    }
-
-    private int compare(T fst, T snd, NullInterpretation bound) {
-        if (fst == null && snd == null) {
-            return 0;
-        }
-        if (fst == null) {
-            return bound.signum;
-        }
-        if (snd == null) {
-            return -bound.signum;
-        }
-        return comparator.compare(fst, snd);
-    }
-
-    public enum NullInterpretation {
-
-        POSITIVE_INFINITY(1),
-        NEGATIVE_INFINITY(-1);
-
-        private final int signum;
-
-        NullInterpretation(int signum) {
-            this.signum = signum;
-        }
+        return NullSafeComparatorUtil.compareStartToEnd(start, end, comparator, lower, upper);
     }
 }
