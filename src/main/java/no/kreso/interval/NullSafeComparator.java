@@ -14,6 +14,18 @@ public interface NullSafeComparator<T> {
         return new LeftBound<>(comparator);
     }
 
+    static <U> RightBound<U> rightBound(Comparator<U> comparator) {
+        return new RightBound<>(comparator);
+    }
+
+    static <U> Unbound<U> unbound(Comparator<U> comparator) {
+        return new Unbound<>(comparator, NullInterpretation.NEGATIVE_INFINITY, NullInterpretation.POSITIVE_INFINITY);
+    }
+
+    static <U> NullSafeComparator<U> custom(Comparator<U> comparator, NullInterpretation lower, NullInterpretation upper) {
+        return new Unbound<>(comparator, lower, upper);
+    }
+
     record LeftBound<T>(Comparator<T> comparator) implements NullSafeComparator<T> {
 
         private int compareLike(T fst, T snd) {
@@ -58,25 +70,21 @@ public interface NullSafeComparator<T> {
         }
     }
 
-    record Unbound<T>(Comparator<T> comparator) implements NullSafeComparator<T> {
-
-        private int compareLike(T fst, T snd) {
-            return NullSafeComparatorUtil.compareLike(fst, snd, comparator, NullInterpretation.NEGATIVE_INFINITY);
-        }
+    record Unbound<T>(Comparator<T> comparator, NullInterpretation lower, NullInterpretation upper) implements NullSafeComparator<T> {
 
         @Override
         public int compareStart(T fst, T snd) {
-            return compareLike(fst, snd);
+            return NullSafeComparatorUtil.compareLike(fst, snd, comparator, lower);
         }
 
         @Override
         public int compareEnd(T fst, T snd) {
-            return compareLike(fst, snd);
+            return NullSafeComparatorUtil.compareLike(fst, snd, comparator, upper);
         }
 
         @Override
         public int compareStartToEnd(T start, T end) {
-            return compareLike(start, end);
+            return NullSafeComparatorUtil.compareStartToEnd(start, end, comparator, lower, upper);
         }
     }
 }
