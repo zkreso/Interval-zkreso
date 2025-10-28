@@ -1,8 +1,9 @@
 package no.kreso.operations;
 
+import no.kreso.core.NullInterpretation;
 import no.kreso.interval.Interval;
 import no.kreso.interval.IntervalDefault;
-import no.kreso.interval.NullSafeComparatorUtil;
+import no.kreso.core.NullSafeComparatorUtil;
 
 import java.util.Comparator;
 

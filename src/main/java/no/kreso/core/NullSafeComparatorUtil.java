@@ -1,6 +1,6 @@
-package no.kreso.interval;
+package no.kreso.core;
 
-import no.kreso.operations.NullInterpretation;
+import no.kreso.api.NullSafeComparator;
 
 import java.util.Comparator;
 
@@ -36,11 +36,9 @@ public class NullSafeComparatorUtil {
         if (lower == upper) {
             return compareLike(start, end, comparator, lower);
         }
-        if (start == null) {
+        // We can do this because we already determined above that lower and upper are opposite of each-other
+        if (start == null || end == null) {
             return lower.signum();
-        }
-        if (end == null) {
-            return -upper.signum();
         }
         return comparator.compare(start, end);
     }

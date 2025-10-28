@@ -1,4 +1,4 @@
-package no.kreso.operations;
+package no.kreso.core;
 
 public enum NullInterpretation {
 

@@ -1,8 +1,8 @@
 package no.kreso;
 
-import no.kreso.interval.NullSafeInterval;
-import no.kreso.interval.NullSafeInterval.LeftBoundInterval;
-import no.kreso.interval.NullSafeInterval.RightBoundInterval;
+import no.kreso.api.NullSafeInterval;
+import no.kreso.api.NullSafeInterval.LeftBoundInterval;
+import no.kreso.api.NullSafeInterval.RightBoundInterval;
 
 public class Main {
     public static void main(String[] args) {

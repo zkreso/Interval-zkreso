@@ -1,5 +1,6 @@
 package no.kreso.operations;
 
+import no.kreso.core.NullInterpretation;
 import no.kreso.interval.Interval;
 import org.junit.jupiter.api.Test;
 
