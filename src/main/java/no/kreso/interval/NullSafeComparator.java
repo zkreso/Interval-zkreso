@@ -11,11 +11,11 @@ public interface NullSafeComparator<T> {
     int compareStartToEnd(T start, T end);
 
     static <U> LeftBound<U> leftBound(Comparator<U> comparator) {
-        return new LeftBound<>(comparator);
+        return new LeftBound<>(Comparator.nullsLast(comparator));
     }
 
     static <U> RightBound<U> rightBound(Comparator<U> comparator) {
-        return new RightBound<>(comparator);
+        return new RightBound<>(Comparator.nullsFirst(comparator));
     }
 
     static <U> Unbound<U> unbound(Comparator<U> comparator) {
@@ -28,45 +28,37 @@ public interface NullSafeComparator<T> {
 
     record LeftBound<T>(Comparator<T> comparator) implements NullSafeComparator<T> {
 
-        private int compareLike(T fst, T snd) {
-            return NullSafeComparatorUtil.compareLike(fst, snd, comparator, NullInterpretation.POSITIVE_INFINITY);
-        }
-
         @Override
         public int compareStart(T fst, T snd) {
-            return compareLike(fst, snd);
+            return comparator.compare(fst, snd);
         }
 
         @Override
         public int compareEnd(T fst, T snd) {
-            return compareLike(fst, snd);
+            return comparator.compare(fst, snd);
         }
 
         @Override
         public int compareStartToEnd(T start, T end) {
-            return compareLike(start, end);
+            return comparator.compare(start, end);
         }
     }
 
     record RightBound<T>(Comparator<T> comparator) implements NullSafeComparator<T> {
 
-        private int compareLike(T fst, T snd) {
-            return NullSafeComparatorUtil.compareLike(fst, snd, comparator, NullInterpretation.NEGATIVE_INFINITY);
-        }
-
         @Override
         public int compareStart(T fst, T snd) {
-            return compareLike(fst, snd);
+            return comparator.compare(fst, snd);
         }
 
         @Override
         public int compareEnd(T fst, T snd) {
-            return compareLike(fst, snd);
+            return comparator.compare(fst, snd);
         }
 
         @Override
         public int compareStartToEnd(T start, T end) {
-            return compareLike(start, end);
+            return comparator.compare(start, end);
         }
     }
 

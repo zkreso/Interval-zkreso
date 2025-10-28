@@ -19,9 +19,10 @@ public class OperationsDefault<T> implements Operations<T> {
     /**
      * Default constructor. Note that some parameterless static methods are available if the default comparator for
      * the type is sufficient.
+     *
      * @param comparator Comparator for the type in question.
-     * @param lower How a null value at the lower bound of the interval should be interpreted.
-     * @param upper How a null value at the upper bound of the interval should be interpreted.
+     * @param lower      How a null value at the lower bound of the interval should be interpreted.
+     * @param upper      How a null value at the upper bound of the interval should be interpreted.
      */
     public OperationsDefault(
             Comparator<T> comparator,
