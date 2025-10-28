@@ -6,4 +6,11 @@ package no.kreso.api;
 public interface Interval<T> {
     T start();
     T end();
+
+    static <U> Interval<U> of(U start, U end) {
+        return new IntervalDefault<>(start, end);
+    }
+}
+
+record IntervalDefault<U>(U start, U end) implements Interval<U> {
 }

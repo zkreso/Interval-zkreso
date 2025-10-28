@@ -2,7 +2,6 @@ package no.kreso.operations;
 
 import no.kreso.core.NullInterpretation;
 import no.kreso.api.Interval;
-import no.kreso.interval.IntervalDefault;
 import no.kreso.core.NullSafeComparatorUtil;
 
 import java.util.Comparator;
@@ -125,7 +124,7 @@ public class OperationsDefault<T> implements Operations<T> {
 
     @Override
     public Interval<T> validate(T start, T end) {
-        return IntervalDefault.of(start, compareStartToEnd(start, end) > 0 ? start : end);
+        return Interval.of(start, compareStartToEnd(start, end) > 0 ? start : end);
     }
 
     private T minStart(T fst, T snd) {
