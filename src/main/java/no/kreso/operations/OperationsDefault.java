@@ -1,7 +1,7 @@
 package no.kreso.operations;
 
 import no.kreso.core.NullInterpretation;
-import no.kreso.interval.Interval;
+import no.kreso.api.Interval;
 import no.kreso.interval.IntervalDefault;
 import no.kreso.core.NullSafeComparatorUtil;
 

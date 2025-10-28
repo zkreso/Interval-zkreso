@@ -1,7 +1,7 @@
 package no.kreso.composites;
 
 
-import no.kreso.interval.Interval;
+import no.kreso.api.Interval;
 import no.kreso.operations.Operations;
 
 

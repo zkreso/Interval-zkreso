@@ -1,23 +1,24 @@
 package no.kreso.core;
 
 import no.kreso.api.NullSafeComparator;
+import no.kreso.api.Interval;
 
 import java.util.Comparator;
 
 public class NullSafeComparatorUtil {
 
-    public static <T> boolean isEmpty(T fst, T snd, NullSafeComparator<T> comparator) {
-        return comparator.compareStartToEnd(fst, snd) >= 0;
+    public static <T> boolean isEmpty(Interval<T> interval, NullSafeComparator<T> comparator) {
+        return comparator.compareStartToEnd(interval.start(), interval.end()) >= 0;
     }
 
-    public static <T> boolean subsetOf(T leftStart, T leftEnd, T rightStart, T rightEnd, NullSafeComparator<T> comparator) {
-        if (isEmpty(leftStart, leftEnd, comparator)) {
+    public static <T> boolean subsetOf(Interval<T> left, Interval<T> right, NullSafeComparator<T> comparator) {
+        if (isEmpty(left, comparator)) {
             return true;
         }
-        if (isEmpty(rightStart, rightEnd, comparator)) {
+        if (isEmpty(right, comparator)) {
             return false;
         }
-        return comparator.compareStart(leftStart, rightStart) >= 0 && comparator.compareEnd(leftEnd, rightEnd) <= 0;
+        return comparator.compareStart(left.start(), right.start()) >= 0 && comparator.compareEnd(left.end(), right.end()) <= 0;
     }
 
     public static <T> int compareLike(T fst, T snd, Comparator<T> comparator, NullInterpretation nullInterpretation) {

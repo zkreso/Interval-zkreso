@@ -1,4 +1,4 @@
-package no.kreso.interval;
+package no.kreso.api;
 
 /**
  * Interface whose only purpose is to be able to store two values at once.

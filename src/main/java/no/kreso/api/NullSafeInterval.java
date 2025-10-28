@@ -6,10 +6,7 @@ import no.kreso.implementations.NullAsMinimum;
 
 import java.util.Comparator;
 
-public interface NullSafeInterval<T, U extends NullSafeComparator<T>> {
-
-    T start();
-    T end();
+public interface NullSafeInterval<T, U extends NullSafeComparator<T>> extends Interval<T> {
 
     boolean isEmpty();
     boolean subsetOf(NullSafeInterval<T, U> other);
@@ -25,24 +22,24 @@ public interface NullSafeInterval<T, U extends NullSafeComparator<T>> {
     record LeftBoundInterval<U>(U start, U end, NullSafeComparator<U> comparator) implements NullSafeInterval<U, NullAsMaximum<U>> {
         @Override
         public boolean isEmpty() {
-            return NullSafeComparatorUtil.isEmpty(start, end, comparator);
+            return NullSafeComparatorUtil.isEmpty(this, comparator);
         }
 
         @Override
         public boolean subsetOf(NullSafeInterval<U, NullAsMaximum<U>> other) {
-            return NullSafeComparatorUtil.subsetOf(this.start, this.end, other.start(), other.end(), comparator);
+            return NullSafeComparatorUtil.subsetOf(this, other, comparator);
         }
     }
 
     record RightBoundInterval<U>(U start, U end, NullSafeComparator<U> comparator) implements NullSafeInterval<U, NullAsMinimum<U>> {
         @Override
         public boolean isEmpty() {
-            return NullSafeComparatorUtil.isEmpty(start, end, comparator);
+            return NullSafeComparatorUtil.isEmpty(this, comparator);
         }
 
         @Override
         public boolean subsetOf(NullSafeInterval<U, NullAsMinimum<U>> other) {
-            return NullSafeComparatorUtil.subsetOf(this.start, this.end, other.start(), other.end(), comparator);
+            return NullSafeComparatorUtil.subsetOf(this, other, comparator);
         }
     }
 }

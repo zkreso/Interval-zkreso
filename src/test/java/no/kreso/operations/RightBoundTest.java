@@ -1,7 +1,7 @@
 package no.kreso.operations;
 
 import no.kreso.core.NullInterpretation;
-import no.kreso.interval.Interval;
+import no.kreso.api.Interval;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

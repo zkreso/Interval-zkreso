@@ -1,7 +1,7 @@
 package no.kreso.operations;
 
 
-import no.kreso.interval.Interval;
+import no.kreso.api.Interval;
 
 /**
  * Interface representing some basic operations on intervals. This interface is intended for implementations that do not
