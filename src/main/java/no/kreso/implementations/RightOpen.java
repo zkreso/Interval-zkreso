@@ -14,9 +14,9 @@ public final class RightOpen<U> implements NullSafeInterval<U, NullAsMaximum<U>>
 
     private final U start;
     private final U end;
-    private final NullSafeComparator<U> comparator;
+    private final NullAsMaximum<U> comparator;
 
-    private RightOpen(U start, U end, NullSafeComparator<U> comparator) {
+    public RightOpen(U start, U end, NullAsMaximum<U> comparator) {
         boolean isEmpty = comparator.compareStartToEnd(start, end) >= 0;
         this.start = start;
         this.end = isEmpty ? start : end;

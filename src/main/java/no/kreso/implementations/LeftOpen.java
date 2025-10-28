@@ -1,7 +1,6 @@
 package no.kreso.implementations;
 
 import no.kreso.api.Interval;
-import no.kreso.api.NullSafeComparator;
 import no.kreso.api.NullSafeInterval;
 import no.kreso.core.NullSafeIntervalUtil;
 
@@ -14,9 +13,9 @@ public final class LeftOpen<U> implements NullSafeInterval<U, NullAsMinimum<U>> 
 
     private final U start;
     private final U end;
-    private final NullSafeComparator<U> comparator;
+    private final NullAsMinimum<U> comparator;
 
-    private LeftOpen(U start, U end, NullSafeComparator<U> comparator) {
+    public LeftOpen(U start, U end, NullAsMinimum<U> comparator) {
         boolean isEmpty = comparator.compareStartToEnd(start, end) >= 0;
         this.start = start;
         this.end = isEmpty ? start : end;

@@ -12,6 +12,10 @@ public record NullAsInfinity<T>(
         NullInterpretation upper
 ) implements NullSafeComparator<T> {
 
+    public static <U extends Comparable<? super U>> NullAsInfinity<U> naturalOrder() {
+        return new NullAsInfinity<>(Comparator.<U>naturalOrder(), NullInterpretation.NEGATIVE_INFINITY, NullInterpretation.POSITIVE_INFINITY);
+    }
+
     @Override
     public int compareStart(T fst, T snd) {
         return NullSafeComparatorUtil.compareLike(fst, snd, comparator, lower);
