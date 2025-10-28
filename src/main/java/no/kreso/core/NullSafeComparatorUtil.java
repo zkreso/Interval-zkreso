@@ -37,7 +37,9 @@ public class NullSafeComparatorUtil {
         if (lower == upper) {
             return compareLike(start, end, comparator, lower);
         }
-        // We can do this because we already determined above that lower and upper are opposite of each-other
+        // We can do this because we already determined above that lower and upper are opposite of each-other, so that:
+        // - If start is null, then it's lower than anything other than anything end can be.
+        // - If end is null, then it's higher than anything start can be.
         if (start == null || end == null) {
             return lower.signum();
         }
