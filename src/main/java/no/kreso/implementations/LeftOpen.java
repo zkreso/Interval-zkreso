@@ -5,7 +5,6 @@ import no.kreso.api.NullSafeComparator;
 import no.kreso.api.NullSafeInterval;
 import no.kreso.core.NullSafeIntervalUtil;
 
-import java.util.Comparator;
 import java.util.Optional;
 
 /**
@@ -18,15 +17,14 @@ public final class LeftOpen<U> implements NullSafeInterval<U, NullAsMinimum<U>> 
     private final NullSafeComparator<U> comparator;
 
     private LeftOpen(U start, U end, NullSafeComparator<U> comparator) {
+        boolean isEmpty = comparator.compareStartToEnd(start, end) >= 0;
         this.start = start;
-        this.end = end;
+        this.end = isEmpty ? start : end;
         this.comparator = comparator;
     }
 
     public static <U extends Comparable<? super U>> LeftOpen<U> of(U start, U end) {
-        NullAsMinimum<U> comparator = new NullAsMinimum<>(Comparator.<U>naturalOrder());
-        boolean isEmpty = comparator.compareStartToEnd(start, end) >= 0;
-        return new LeftOpen<>(start, isEmpty ? start : end, comparator);
+        return new LeftOpen<>(start, end, NullAsMinimum.naturalOrder());
     }
 
     @Override
