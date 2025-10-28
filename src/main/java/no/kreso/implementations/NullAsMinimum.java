@@ -5,7 +5,6 @@ import no.kreso.core.NullInterpretation;
 import no.kreso.core.NullSafeComparatorUtil;
 
 import java.util.Comparator;
-import java.util.Objects;
 
 public final class NullAsMinimum<T> implements NullSafeComparator<T> {
 
