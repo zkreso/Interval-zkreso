@@ -1,16 +1,26 @@
 package no.kreso.implementations;
 
 import no.kreso.api.Interval;
+import no.kreso.api.NullSafeComparator;
 import no.kreso.api.NullSafeInterval;
+import no.kreso.core.NullInterpretation;
+import no.kreso.core.NullSafeComparatorDefault;
 import no.kreso.core.NullSafeIntervalUtil;
 
+import java.util.Comparator;
 import java.util.Optional;
 
-public class Unbound<U> implements NullSafeInterval<U, NullAsInfinity<U>> {
+public class Unbound<U> implements NullSafeInterval<U, Unbound.NullAsInfinity<U>> {
 
     private final U start;
     private final U end;
     private final NullAsInfinity<U> comparator;
+
+    private static final NullAsInfinity<Comparable<Object>> NATURAL_ORDER = new NullAsInfinity<>(
+            Comparator.<Comparable<Object>>naturalOrder(),
+            NullInterpretation.NEGATIVE_INFINITY,
+            NullInterpretation.POSITIVE_INFINITY
+    );
 
     public Unbound(U start, U end, NullAsInfinity<U> comparator) {
         boolean isEmpty = comparator.compareStartToEnd(start, end) >= 0;
@@ -20,7 +30,8 @@ public class Unbound<U> implements NullSafeInterval<U, NullAsInfinity<U>> {
     }
 
     public static <U extends Comparable<? super U>> Unbound<U> of(U start, U end) {
-        return new Unbound<>(start, end, NullAsInfinity.naturalOrder());
+        //noinspection unchecked
+        return new Unbound<>(start, end, (NullAsInfinity<U>) NATURAL_ORDER);
     }
 
     @Override
@@ -53,5 +64,15 @@ public class Unbound<U> implements NullSafeInterval<U, NullAsInfinity<U>> {
     @Override
     public U end() {
         return end;
+    }
+
+    public static final class NullAsInfinity<T> extends NullSafeComparatorDefault<T> implements NullSafeComparator<T> {
+        public NullAsInfinity(
+                Comparator<T> comparator,
+                NullInterpretation lower,
+                NullInterpretation upper
+        ) {
+            super(lower, upper, comparator);
+        }
     }
 }
