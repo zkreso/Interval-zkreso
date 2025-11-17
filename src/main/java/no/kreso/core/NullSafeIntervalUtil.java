@@ -41,10 +41,10 @@ public enum NullSafeIntervalUtil {
 
     public static <T> Optional<Interval<T>> union(Interval<T> left, Interval<T> right, NullSafeComparator<T> comparator) {
         if (isEmpty(left, comparator)) {
-            return Optional.of(right);
+            return isEmpty(right, comparator) ? Optional.empty() : Optional.of(right);
         }
         if (isEmpty(right, comparator)) {
-            return Optional.of(left);
+            return isEmpty(left, comparator) ? Optional.empty() : Optional.of(left);
         }
         boolean rightStartsAfterLeftEnds = comparator.compareStartToEnd(right.start(), left.end()) > 0;
         boolean leftStartsAfterRightEnds = comparator.compareStartToEnd(left.start(), right.end()) > 0;

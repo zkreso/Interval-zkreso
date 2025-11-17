@@ -1,9 +1,8 @@
-package no.kreso.operations;
+package no.kreso.implementations;
 
 import no.kreso.api.NullSafeComparator;
 import no.kreso.api.NullSafeInterval;
 import no.kreso.api.Interval;
-import no.kreso.implementations.NullAsMaximum;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -12,11 +11,11 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class LeftBoundTest {
+class NullAsInfinityTest {
 
-    NullSafeComparator<LocalDate> dateComparator = new NullAsMaximum<>(Comparator.<LocalDate>naturalOrder());
-    NullSafeComparator<Integer> integerComparator = new NullAsMaximum<>(Comparator.<Integer>naturalOrder());
-    NullSafeComparator<Integer> integerReversed = new NullAsMaximum<>(Comparator.<Integer>reverseOrder());
+    NullSafeComparator<LocalDate> dateComparator = new NullAsInfinity<>(Comparator.<LocalDate>naturalOrder());
+    NullSafeComparator<Integer> integerComparator = new NullAsInfinity<>(Comparator.<Integer>naturalOrder());
+    NullSafeComparator<Integer> integerReversed = new NullAsInfinity<>(Comparator.<Integer>reverseOrder());
 
     public record TestParams<T>(NullSafeComparator<T> bound, T five, T ten, T eleven, T twenty) {
         public NullSafeInterval<T> createInterval(T start, T end) {
@@ -58,7 +57,7 @@ public class LeftBoundTest {
     }
 
     public <T> void creation(TestParams<T> testParams) {
-        NullSafeInterval<T> interval = testParams.createInterval(testParams.five, testParams.ten);
+        Interval<T> interval = testParams.createInterval(testParams.five, testParams.ten);
         assertEquals(interval.start(), testParams.five);
         assertEquals(interval.end(), testParams.ten);
     }
@@ -67,7 +66,9 @@ public class LeftBoundTest {
         NullSafeInterval<T> interval;
 
         interval = testParams.createInterval(null, testParams.ten);
-        assertTrue(interval.isEmpty());
+        assertNull(interval.start());
+        assertEquals(interval.end(), testParams.ten);
+        assertFalse(interval.isEmpty());
 
         interval = testParams.createInterval(testParams.ten, null);
         assertEquals(interval.start(), testParams.ten);
@@ -75,12 +76,25 @@ public class LeftBoundTest {
         assertFalse(interval.isEmpty());
 
         interval = testParams.createInterval(null, null);
-        assertTrue(interval.isEmpty());
+        assertNull(interval.start());
+        assertNull(interval.end());
+        assertFalse(interval.isEmpty());
     }
 
     public <T> void creationWithReversedParameters(TestParams<T> testParams) {
-        NullSafeInterval<T> interval = testParams.createInterval(testParams.ten, testParams.five);
+        NullSafeInterval<T> interval;
+
+        interval = testParams.createInterval(testParams.ten, testParams.five);
         assertTrue(interval.isEmpty());
+
+        interval = testParams.createInterval(testParams.five, testParams.five);
+        assertTrue(interval.isEmpty());
+
+        interval = testParams.createInterval(testParams.ten, null);
+        assertFalse(interval.isEmpty());
+
+        interval = testParams.createInterval(null, testParams.ten);
+        assertFalse(interval.isEmpty());
     }
 
     public <T> void subsetOf(TestParams<T> testParams) {
@@ -104,12 +118,12 @@ public class LeftBoundTest {
         interval = testParams.createInterval(null, testParams.five);
         assertTrue(interval.subsetOf(interval));
         assertTrue(emptySet.subsetOf(interval));
-        assertTrue(interval.subsetOf(emptySet));
+        assertFalse(interval.subsetOf(emptySet));
 
         interval = testParams.createInterval(null, null);
         assertTrue(interval.subsetOf(interval));
         assertTrue(emptySet.subsetOf(interval));
-        assertTrue(interval.subsetOf(emptySet));
+        assertFalse(interval.subsetOf(emptySet));
 
         interval = testParams.createInterval(testParams.twenty, testParams.twenty);
         assertTrue(interval.subsetOf(interval));
@@ -129,6 +143,20 @@ public class LeftBoundTest {
         assertEquals(union.get().start(), testParams.five);
         assertEquals(union.get().end(), testParams.twenty);
 
+        interval = testParams.createInterval(null, testParams.ten);
+        other = Interval.of(testParams.ten, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertNull(union.get().start());
+        assertEquals(union.get().end(), testParams.twenty);
+
+        interval = testParams.createInterval(testParams.five, testParams.ten);
+        other = Interval.of(null, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertNull(union.get().start());
+        assertEquals(union.get().end(), testParams.twenty);
+
         interval = testParams.createInterval(testParams.five, null);
         other = Interval.of(testParams.ten, testParams.twenty);
         union = interval.union(other);
@@ -143,12 +171,38 @@ public class LeftBoundTest {
         assertEquals(union.get().start(), testParams.five);
         assertNull(union.get().end());
 
-        interval = testParams.createInterval(testParams.five, testParams.five);
+        interval = testParams.createInterval(null, testParams.ten);
         other = Interval.of(testParams.ten, null);
         union = interval.union(other);
         assertTrue(union.isPresent());
-        assertEquals(union.get().start(), testParams.ten);
         assertNull(union.get().end());
+        assertNull(union.get().start());
+
+        interval = testParams.createInterval(null, testParams.ten);
+        other = Interval.of(null, null);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertNull(union.get().end());
+        assertNull(union.get().start());
+
+        interval = testParams.createInterval(null, null);
+        other = Interval.of(null, null);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertNull(union.get().end());
+        assertNull(union.get().start());
+
+        interval = testParams.createInterval(testParams.five, testParams.five);
+        other = Interval.of(testParams.twenty, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isEmpty());
+
+        interval = testParams.createInterval(testParams.five, testParams.five);
+        other = Interval.of(testParams.ten, testParams.eleven);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertEquals(union.get().start(), testParams.ten);
+        assertEquals(union.get().end(), testParams.eleven);
     }
 
     public <T> void unionDisjoint(TestParams<T> testParams) {
@@ -163,7 +217,17 @@ public class LeftBoundTest {
         union = interval.union(other);
         assertTrue(union.isEmpty());
 
+        interval = testParams.createInterval(null, testParams.ten);
+        other = Interval.of(testParams.eleven, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isEmpty());
+
         interval = testParams.createInterval(testParams.five, testParams.ten);
+        other = Interval.of(testParams.eleven, null);
+        union = interval.union(other);
+        assertTrue(union.isEmpty());
+
+        interval = testParams.createInterval(null, testParams.ten);
         other = Interval.of(testParams.eleven, null);
         union = interval.union(other);
         assertTrue(union.isEmpty());
@@ -183,9 +247,16 @@ public class LeftBoundTest {
         interval = testParams.createInterval(null, testParams.eleven);
         other = Interval.of(testParams.ten, testParams.twenty);
         intersection = interval.intersection(other);
-        assertTrue(intersection.isEmpty());
+        assertEquals(intersection.start(), testParams.ten);
+        assertEquals(intersection.end(), testParams.eleven);
 
         interval = testParams.createInterval(testParams.five, testParams.eleven);
+        other = Interval.of(testParams.ten, null);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.ten);
+        assertEquals(intersection.end(), testParams.eleven);
+
+        interval = testParams.createInterval(null, testParams.eleven);
         other = Interval.of(testParams.ten, null);
         intersection = interval.intersection(other);
         assertEquals(intersection.start(), testParams.ten);
@@ -196,5 +267,40 @@ public class LeftBoundTest {
         intersection = interval.intersection(other);
         assertEquals(intersection.start(), testParams.ten);
         assertEquals(intersection.end(), testParams.twenty);
+
+        interval = testParams.createInterval(testParams.five, testParams.eleven);
+        other = Interval.of(null, testParams.twenty);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.five);
+        assertEquals(intersection.end(), testParams.eleven);
+
+        interval = testParams.createInterval(testParams.five, null);
+        other = Interval.of(null, testParams.twenty);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.five);
+        assertEquals(intersection.end(), testParams.twenty);
+
+        interval = testParams.createInterval(null, null);
+        other = Interval.of(null, testParams.twenty);
+        intersection = interval.intersection(other);
+        assertNull(intersection.start());
+        assertEquals(intersection.end(), testParams.twenty);
+
+        interval = testParams.createInterval(testParams.five, null);
+        other = Interval.of(null, null);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.five);
+        assertNull(intersection.end());
+
+        interval = testParams.createInterval(null, null);
+        other = Interval.of(null, null);
+        intersection = interval.intersection(other);
+        assertNull(intersection.start());
+        assertNull(intersection.end());
+
+        interval = testParams.createInterval(null, testParams.ten);
+        other = Interval.of(testParams.ten, null);
+        intersection = interval.intersection(other);
+        assertTrue(intersection.isEmpty());
     }
 }

@@ -1,9 +1,8 @@
-package no.kreso.operations;
+package no.kreso.implementations;
 
 import no.kreso.api.NullSafeComparator;
 import no.kreso.api.NullSafeInterval;
 import no.kreso.api.Interval;
-import no.kreso.implementations.NullAsMinimum;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -12,7 +11,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class RightBoundTest {
+public class NullAsMinimumTest {
 
     NullSafeComparator<LocalDate> dateComparator = new NullAsMinimum<>(Comparator.<LocalDate>naturalOrder());
     NullSafeComparator<Integer> integerComparator = new NullAsMinimum<>(Comparator.<Integer>naturalOrder());
@@ -58,7 +57,7 @@ public class RightBoundTest {
     }
 
     public <T> void creation(TestParams<T> testParams) {
-        NullSafeInterval<T> interval = testParams.createInterval(testParams.five, testParams.ten);
+        Interval<T> interval = testParams.createInterval(testParams.five, testParams.ten);
         assertEquals(interval.start(), testParams.five);
         assertEquals(interval.end(), testParams.ten);
     }
