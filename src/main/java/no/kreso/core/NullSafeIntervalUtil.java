@@ -39,7 +39,7 @@ public enum NullSafeIntervalUtil {
         return Interval.of(maxStart, minEnd);
     }
 
-    public static <U> Optional<Interval<U>> union(Interval<U> left, Interval<U> right, NullSafeComparator<U> comparator) {
+    public static <T> Optional<Interval<T>> union(Interval<T> left, Interval<T> right, NullSafeComparator<T> comparator) {
         if (isEmpty(left, comparator)) {
             return Optional.of(right);
         }
@@ -51,8 +51,8 @@ public enum NullSafeIntervalUtil {
         if (rightStartsAfterLeftEnds || leftStartsAfterRightEnds) {
             return Optional.empty(); // Disjoint non-empty intervals
         }
-        U minStart = comparator.compareStart(left.start(), right.start()) < 0 ? left.start() : right.start();
-        U maxEnd = comparator.compareEnd(left.end(), right.end()) > 0 ? left.end() : right.end();
+        T minStart = comparator.compareStart(left.start(), right.start()) < 0 ? left.start() : right.start();
+        T maxEnd = comparator.compareEnd(left.end(), right.end()) > 0 ? left.end() : right.end();
         return Optional.of(Interval.of(minStart, maxEnd));
     }
 }

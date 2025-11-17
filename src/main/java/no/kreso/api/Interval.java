@@ -12,5 +12,4 @@ public interface Interval<T> {
     }
 }
 
-record IntervalDefault<U>(U start, U end) implements Interval<U> {
-}
+record IntervalDefault<U>(U start, U end) implements Interval<U> { }
