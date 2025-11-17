@@ -35,7 +35,7 @@ public enum NullSafeIntervalUtil {
             return right;
         }
         T maxStart = comparator.compareStart(left.start(), right.start()) > 0 ? left.start() : right.start();
-        T minEnd = comparator.compareEnd(left.end(), right.end()) < 0 ? left.start() : right.start();
+        T minEnd = comparator.compareEnd(left.end(), right.end()) < 0 ? left.end() : right.end();
         return Interval.of(maxStart, minEnd);
     }
 

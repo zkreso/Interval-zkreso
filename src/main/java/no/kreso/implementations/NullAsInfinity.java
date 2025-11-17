@@ -1,5 +1,6 @@
-package no.kreso.api;
+package no.kreso.implementations;
 
+import no.kreso.api.NullSafeComparator;
 import no.kreso.core.NullInterpretation;
 import no.kreso.core.NullSafeComparatorUtil;
 
