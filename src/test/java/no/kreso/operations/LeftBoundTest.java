@@ -79,9 +79,7 @@ public class LeftBoundTest {
     }
 
     public <T> void creationWithReversedParameters(TestParams<T> testParams) {
-        NullSafeInterval<T> interval;
-
-        interval = testParams.createInterval(testParams.ten, testParams.five);
+        NullSafeInterval<T> interval = testParams.createInterval(testParams.ten, testParams.five);
         assertTrue(interval.isEmpty());
     }
 

@@ -1,206 +1,203 @@
 package no.kreso.operations;
 
-import no.kreso.core.NullInterpretation;
+import no.kreso.api.NullSafeComparator;
+import no.kreso.api.NullSafeInterval;
 import no.kreso.api.Interval;
+import no.kreso.implementations.NullAsMinimum;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class RightBoundTest {
 
-    record Params<T>(Operations<T> bound, T five, T ten, T eleven, T twenty) { }
+    NullSafeComparator<LocalDate> dateComparator = new NullAsMinimum<>(Comparator.<LocalDate>naturalOrder());
+    NullSafeComparator<Integer> integerComparator = new NullAsMinimum<>(Comparator.<Integer>naturalOrder());
+    NullSafeComparator<Integer> integerReversed = new NullAsMinimum<>(Comparator.<Integer>reverseOrder());
+
+    public record TestParams<T>(NullSafeComparator<T> bound, T five, T ten, T eleven, T twenty) {
+        public NullSafeInterval<T> createInterval(T start, T end) {
+            return new NullSafeInterval.NullSafeIntervalDefault<>(start, end, bound);
+        }
+    }
 
     @Test
     public void testDate() {
-        Params<LocalDate> params = new Params<>(
-                OperationsDefault.rightBound(),
+        TestParams<LocalDate> testParams = new TestParams<>(
+                dateComparator,
                 LocalDate.of(2025, 2, 5),
                 LocalDate.of(2025, 2, 10),
                 LocalDate.of(2025, 2, 11),
                 LocalDate.of(2025, 2, 20));
-        runTests(params);
+        runTests(testParams);
     }
 
     @Test
     public void testInteger() {
-        Params<Integer> params = new Params<>(
-                OperationsDefault.rightBound(),
-                5, 10, 11, 20);
-        runTests(params);
+        TestParams<Integer> testParams = new TestParams<>(integerComparator, 5, 10, 11, 20);
+        runTests(testParams);
     }
 
     @Test
     public void testIntegerReverse() {
-        OperationsDefault<Integer> operations = new OperationsDefault<>(
-                Comparator.<Integer>reverseOrder(),
-                NullInterpretation.NEGATIVE_INFINITY,
-                NullInterpretation.NEGATIVE_INFINITY
-        );
-        Params<Integer> params = new Params<>(
-                operations,
-                20, 11, 10, 5);
-        runTests(params);
+        TestParams<Integer> testParams = new TestParams<>(integerReversed, 20, 11, 10, 5);
+        runTests(testParams);
     }
 
-    public <T> void runTests(Params<T> params) {
-        creation(params);
-        creationWithNull(params);
-        creationWithReversedParameters(params);
-        subsetOf(params);
-        union(params);
-        unionDisjoint(params);
-        intersection(params);
+    public <T> void runTests(TestParams<T> testParams) {
+        creation(testParams);
+        creationWithNull(testParams);
+        creationWithReversedParameters(testParams);
+        subsetOf(testParams);
+        union(testParams);
+        unionDisjoint(testParams);
+        intersection(testParams);
     }
 
-    public <T> void creation(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> interval = bound.validate(params.five, params.ten);
-        assertEquals(interval.start(), params.five);
-        assertEquals(interval.end(), params.ten);
+    public <T> void creation(TestParams<T> testParams) {
+        NullSafeInterval<T> interval = testParams.createInterval(testParams.five, testParams.ten);
+        assertEquals(interval.start(), testParams.five);
+        assertEquals(interval.end(), testParams.ten);
     }
 
-    public <T> void creationWithNull(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> interval;
+    public <T> void creationWithNull(TestParams<T> testParams) {
+        NullSafeInterval<T> interval;
 
-        interval = bound.validate(null, params.ten);
-        assertFalse(bound.isEmpty(interval));
+        interval = testParams.createInterval(null, testParams.ten);
+        assertFalse(interval.isEmpty());
         assertNull(interval.start());
-        assertEquals(interval.end(), params.ten);
+        assertEquals(interval.end(), testParams.ten);
 
-        interval = bound.validate(params.ten, null);
-        assertTrue(bound.isEmpty(interval));
+        interval = testParams.createInterval(testParams.ten, null);
+        assertTrue(interval.isEmpty());
 
-        interval = bound.validate(null, null);
-        assertTrue(bound.isEmpty(interval));
+        interval = testParams.createInterval(null, null);
+        assertTrue(interval.isEmpty());
     }
 
-    public <T> void creationWithReversedParameters(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> interval;
-
-        interval = bound.validate(params.ten, params.five);
-        assertTrue(bound.isEmpty(interval));
+    public <T> void creationWithReversedParameters(TestParams<T> testParams) {
+        NullSafeInterval<T> interval = testParams.createInterval(testParams.ten, testParams.five);
+        assertTrue(interval.isEmpty());
     }
 
-    public <T> void subsetOf(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> emptySet = bound.validate(params.five, params.five);
-        Interval<T> interval;
+    public <T> void subsetOf(TestParams<T> testParams) {
+        NullSafeInterval<T> emptySet = testParams.createInterval(testParams.five, testParams.five);
+        NullSafeInterval<T> interval;
 
         // 1. A set is always a subset of itself
         // 2. The empty set is a subset of all other sets
         // 3. The empty set has only the empty set as a subset
-        interval = bound.validate(params.five, params.ten);
-        assertTrue(bound.subsetOf(interval, interval));
-        assertTrue(bound.subsetOf(emptySet, emptySet));
-        assertTrue(bound.subsetOf(emptySet, interval));
-        assertFalse(bound.subsetOf(interval, emptySet));
+        interval = testParams.createInterval(testParams.five, testParams.ten);
+        assertTrue(interval.subsetOf(interval));
+        assertTrue(emptySet.subsetOf(emptySet));
+        assertTrue(emptySet.subsetOf(interval));
+        assertFalse(interval.subsetOf(emptySet));
 
-        interval = bound.validate(params.five, null);
-        assertTrue(bound.subsetOf(interval, interval));
-        assertTrue(bound.subsetOf(emptySet, interval));
-        assertTrue(bound.subsetOf(interval, emptySet));
+        interval = testParams.createInterval(testParams.five, null);
+        assertTrue(interval.subsetOf(interval));
+        assertTrue(emptySet.subsetOf(interval));
+        assertTrue(interval.subsetOf(emptySet));
 
-        interval = bound.validate(null, params.five);
-        assertTrue(bound.subsetOf(interval, interval));
-        assertTrue(bound.subsetOf(emptySet, interval));
-        assertFalse(bound.subsetOf(interval, emptySet));
+        interval = testParams.createInterval(null, testParams.five);
+        assertTrue(interval.subsetOf(interval));
+        assertTrue(emptySet.subsetOf(interval));
+        assertFalse(interval.subsetOf(emptySet));
 
-        interval = bound.validate(null, null);
-        assertTrue(bound.subsetOf(interval, interval));
-        assertTrue(bound.subsetOf(emptySet, interval));
-        assertTrue(bound.subsetOf(interval, emptySet));
+        interval = testParams.createInterval(null, null);
+        assertTrue(interval.subsetOf(interval));
+        assertTrue(emptySet.subsetOf(interval));
+        assertTrue(interval.subsetOf(emptySet));
 
-        interval = bound.validate(params.twenty, params.twenty);
-        assertTrue(bound.subsetOf(interval, interval));
-        assertTrue(bound.subsetOf(emptySet, interval));
-        assertTrue(bound.subsetOf(interval, emptySet));
+        interval = testParams.createInterval(testParams.twenty, testParams.twenty);
+        assertTrue(interval.subsetOf(interval));
+        assertTrue(emptySet.subsetOf(interval));
+        assertTrue(interval.subsetOf(emptySet));
     }
 
-    public <T> void union(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> interval;
+    public <T> void union(TestParams<T> testParams) {
+        NullSafeInterval<T> interval;
         Interval<T> other;
-        Interval<T> union;
+        Optional<NullSafeInterval<T>> union;
 
-        interval = bound.validate(params.five, params.ten);
-        other = bound.validate(params.ten, params.twenty);
-        union = bound.union(interval, other);
-        assertEquals(union.start(), params.five);
-        assertEquals(union.end(), params.twenty);
+        interval = testParams.createInterval(testParams.five, testParams.ten);
+        other = Interval.of(testParams.ten, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertEquals(union.get().start(), testParams.five);
+        assertEquals(union.get().end(), testParams.twenty);
 
-        interval = bound.validate(null, params.twenty);
-        other = bound.validate(params.five, params.ten);
-        union = bound.union(interval, other);
-        assertFalse(bound.isEmpty(interval));
-        assertNull(union.start());
-        assertEquals(union.end(), params.twenty);
+        interval = testParams.createInterval(null, testParams.twenty);
+        other = Interval.of(testParams.five, testParams.ten);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertFalse(interval.isEmpty());
+        assertNull(union.get().start());
+        assertEquals(union.get().end(), testParams.twenty);
 
-        interval = bound.validate(null, params.ten);
-        other = bound.validate(params.ten, params.twenty);
-        union = bound.union(interval, other);
-        assertNull(union.start());
-        assertEquals(union.end(), params.twenty);
+        interval = testParams.createInterval(null, testParams.ten);
+        other = Interval.of(testParams.ten, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isPresent());
+        assertNull(union.get().start());
+        assertEquals(union.get().end(), testParams.twenty);
 
-        interval = bound.validate(params.five, params.five);
-        other = bound.validate(null, params.ten);
-        union = bound.union(interval, other);
-        assertTrue(bound.isEmpty(interval));
-        assertFalse(bound.isEmpty(union));
-        assertNull(union.start());
-        assertEquals(union.end(), params.ten);
+        interval = testParams.createInterval(testParams.five, testParams.five);
+        other = Interval.of(null, testParams.ten);
+        union = interval.union(other);
+        assertTrue(interval.isEmpty());
+        assertTrue(union.isPresent());
+        assertFalse(union.get().isEmpty());
+        assertNull(union.get().start());
+        assertEquals(union.get().end(), testParams.ten);
     }
 
-    public <T> void unionDisjoint(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> interval;
+    public <T> void unionDisjoint(TestParams<T> testParams) {
+        NullSafeInterval<T> interval;
         Interval<T> other;
-        Interval<T> union;
+        Optional<NullSafeInterval<T>> union;
 
-        // Unions of disjoint intervals should return the empty interval
+        // Unions of disjoint intervals should return an empty optional
         // Also make sure that it is exclusive
-        interval = bound.validate(params.five, params.ten);
-        other = bound.validate(params.eleven, params.twenty);
-        union = bound.union(interval, other);
-        assertTrue(bound.isEmpty(union));
+        interval = testParams.createInterval(testParams.five, testParams.ten);
+        other = Interval.of(testParams.eleven, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isEmpty());
 
-        interval = bound.validate(null, params.ten);
-        other = bound.validate(params.eleven, params.twenty);
-        union = bound.union(interval, other);
-        assertTrue(bound.isEmpty(union));
+        interval = testParams.createInterval(null, testParams.ten);
+        other = Interval.of(testParams.eleven, testParams.twenty);
+        union = interval.union(other);
+        assertTrue(union.isEmpty());
     }
 
-    public <T> void intersection(Params<T> params) {
-        Operations<T> bound = params.bound();
-        Interval<T> interval;
+    public <T> void intersection(TestParams<T> testParams) {
+        NullSafeInterval<T> interval;
         Interval<T> other;
-        Interval<T> intersection;
+        NullSafeInterval<T> intersection;
 
-        interval = bound.validate(params.five, params.eleven);
-        other = bound.validate(params.ten, params.twenty);
-        intersection = bound.intersection(interval, other);
-        assertEquals(intersection.start(), params.ten);
-        assertEquals(intersection.end(), params.eleven);
+        interval = testParams.createInterval(testParams.five, testParams.eleven);
+        other = Interval.of(testParams.ten, testParams.twenty);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.ten);
+        assertEquals(intersection.end(), testParams.eleven);
 
-        interval = bound.validate(params.eleven, null);
-        other = bound.validate(params.five, params.ten);
-        intersection = bound.intersection(interval, other);
-        assertTrue(bound.isEmpty(intersection));
+        interval = testParams.createInterval(testParams.eleven, null);
+        other = Interval.of(testParams.five, testParams.ten);
+        intersection = interval.intersection(other);
+        assertTrue(intersection.isEmpty());
 
-        interval = bound.validate(params.ten, params.twenty);
-        other = bound.validate(null, params.eleven);
-        intersection = bound.intersection(interval, other);
-        assertEquals(intersection.start(), params.ten);
-        assertEquals(intersection.end(), params.eleven);
+        interval = testParams.createInterval(testParams.ten, testParams.twenty);
+        other = Interval.of(null, testParams.eleven);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.ten);
+        assertEquals(intersection.end(), testParams.eleven);
 
-        interval = bound.validate(null, params.twenty);
-        other = bound.validate(params.five, params.ten);
-        intersection = bound.intersection(interval, other);
-        assertEquals(intersection.start(), params.five);
-        assertEquals(intersection.end(), params.ten);
+        interval = testParams.createInterval(null, testParams.twenty);
+        other = Interval.of(testParams.five, testParams.ten);
+        intersection = interval.intersection(other);
+        assertEquals(intersection.start(), testParams.five);
+        assertEquals(intersection.end(), testParams.ten);
     }
 }
